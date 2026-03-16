@@ -2,17 +2,15 @@ from flask import Flask, render_template, request
 from search.search_engine import SearchEngine
 from utils.ai_answer import AIAnswer
 import json
+import os
 
 app = Flask(__name__)
 
-# initialize systems FIRST
 search_engine = SearchEngine()
 ai = AIAnswer()
 
-# load crawled pages
 with open("data/crawled_pages.json", "r", encoding="utf-8") as f:
     pages = json.load(f)
-
 
 @app.route("/", methods=["GET", "POST"])
 def home():
@@ -25,7 +23,6 @@ def home():
 
         query = request.form["query"]
 
-        # generate AI answer
         answer = ai.answer(query)
 
         ranked_results = search_engine.search(query)
@@ -52,4 +49,5 @@ def home():
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port)
